@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy Birthday</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <canvas id="particle-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+
+  <audio id="bg-music" loop preload="auto">
+    <source src="assets/audio/song.mp3" type="audio/mpeg" />
+  </audio>
+
+  <div class="top-controls">
+    <button id="music-toggle" class="icon-pill" title="Toggle Music" aria-label="Toggle Music">
+      <span id="music-icon">🔇</span>
+    </button>
+    <button id="open-customizer" class="icon-pill" title="Customize Name & Wishes" aria-label="Customize Name & Wishes">
+      ⚙️
+    </button>
+  </div>
+
+  <main id="app">
+    <!-- SCENE 1: PASSKEY LOCK SCREEN -->
+    <section id="scene-lock" class="scene active" aria-label="Passkey Lock Screen">
+      <div class="lock-card">
+        <span class="card-corner-heart">♡</span>
+
+        <button id="hint-avatar-btn" class="avatar-ring" title="Tap to reveal passkey hint">
+          <img id="lock-avatar-img" src="assets/images/photo-1.jpg" alt="Memory preview" />
+        </button>
+
+        <h1 class="serif-title lock-title">LOCKED</h1>
+        <p class="hint-text">Hint - Click on picture to know passkey!</p>
+
+        <div class="pin-status-label">ENTER SPECIAL PIN</div>
+        <div class="pin-dots" id="pin-dots">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+
+        <div class="keypad" id="keypad">
+          <button class="key-btn" data-key="1">1</button>
+          <button class="key-btn" data-key="2">2</button>
+          <button class="key-btn" data-key="3">3</button>
+          <button class="key-btn" data-key="4">4</button>
+          <button class="key-btn" data-key="5">5</button>
+          <button class="key-btn" data-key="6">6</button>
+          <button class="key-btn" data-key="7">7</button>
+          <button class="key-btn" data-key="8">8</button>
+          <button class="key-btn" data-key="9">9</button>
+          <button class="key-btn key-action" data-action="backspace" aria-label="Backspace">⌫</button>
+          <button class="key-btn" data-key="0">0</button>
+          <button class="key-btn key-action" data-action="clear" aria-label="Clear">↺</button>
+        </div>
+      </div>
+
+      <!-- Passkey Hint Lightbox Modal -->
+      <div id="hint-modal" class="modal-backdrop hidden">
+        <div class="hint-modal-card">
+          <button id="close-hint-modal" class="close-circle-btn" aria-label="Close">✕</button>
+          <div class="hint-photo-frame">
+            <img id="hint-modal-img" src="assets/images/photo-1.jpg" alt="Passkey Hint" />
+          </div>
+          <div class="passkey-banner">
+            PASSKEY &nbsp;•&nbsp; <span id="hint-passkey-display">2026</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 2: CUTE PANDA LOADER -->
+    <section id="scene-loader" class="scene" aria-label="Loading">
+      <div class="center-stack">
+        <div class="panda-bounce">
+          <span class="hmm-bubble">Hmm</span>
+          <svg class="cute-panda-svg" viewBox="0 0 140 140" width="120" height="120">
+            <circle cx="38" cy="36" r="16" fill="#1a1517" />
+            <circle cx="102" cy="36" r="16" fill="#1a1517" />
+            <ellipse cx="70" cy="74" rx="46" ry="40" fill="#ffffff" />
+            <ellipse cx="52" cy="70" rx="12" ry="15" transform="rotate(-15 52 70)" fill="#1a1517" />
+            <ellipse cx="88" cy="70" rx="12" ry="15" transform="rotate(15 88 70)" fill="#1a1517" />
+            <circle cx="54" cy="68" r="4" fill="#ffffff" />
+            <circle cx="86" cy="68" r="4" fill="#ffffff" />
+            <ellipse cx="42" cy="84" rx="7" ry="4" fill="#ff9eb5" opacity="0.7" />
+            <ellipse cx="98" cy="84" rx="7" ry="4" fill="#ff9eb5" opacity="0.7" />
+            <ellipse cx="70" cy="81" rx="6" ry="4" fill="#1a1517" />
+            <path d="M63 89 Q70 95 77 89" stroke="#1a1517" stroke-width="3" fill="none" stroke-linecap="round" />
+            <ellipse cx="52" cy="112" rx="14" ry="10" fill="#1a1517" />
+            <ellipse cx="88" cy="112" rx="14" ry="10" fill="#1a1517" />
+          </svg>
+        </div>
+
+        <h2 class="serif-subtitle">Loading something special...</h2>
+        <div class="progress-track">
+          <div id="loader-bar" class="progress-fill"></div>
+        </div>
+        <div class="micro-tag">• &nbsp; JUST FOR YOU &nbsp; •</div>
+      </div>
+    </section>
+
+    <!-- SCENE 3: GREETING INTRO -->
+    <section id="scene-intro" class="scene" aria-label="Special Day Intro">
+      <div class="center-stack">
+        <h1 class="serif-hero">It's Your Special Day <span class="accent-flower">❁</span></h1>
+
+        <div class="sticker-circle">
+          <svg class="cute-panda-svg" viewBox="0 0 140 140" width="96" height="96">
+            <circle cx="38" cy="36" r="16" fill="#1a1517" />
+            <circle cx="102" cy="36" r="16" fill="#1a1517" />
+            <ellipse cx="70" cy="74" rx="46" ry="40" fill="#ffffff" />
+            <path d="M44 68 Q52 60 60 68" stroke="#1a1517" stroke-width="4" fill="none" stroke-linecap="round" />
+            <path d="M80 68 Q88 60 96 68" stroke="#1a1517" stroke-width="4" fill="none" stroke-linecap="round" />
+            <ellipse cx="42" cy="82" rx="8" ry="4.5" fill="#ff8da1" opacity="0.8" />
+            <ellipse cx="98" cy="82" rx="8" ry="4.5" fill="#ff8da1" opacity="0.8" />
+            <ellipse cx="70" cy="80" rx="5.5" ry="3.5" fill="#1a1517" />
+            <path d="M62 87 Q70 96 78 87" stroke="#1a1517" stroke-width="3" fill="none" stroke-linecap="round" />
+            <path d="M64 34 L70 22 L76 34 Z" fill="#e14b64" />
+          </svg>
+        </div>
+
+        <p class="italic-caption">I made something special for you...</p>
+
+        <button id="btn-start" class="glow-pill-btn">
+          START &nbsp;<span>◕.◕</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCENE 4: MILESTONE COUNTER -->
+    <section id="scene-counter" class="scene" aria-label="Birthday Counter">
+      <div class="center-stack">
+        <div class="sticker-float">
+          <svg viewBox="0 0 140 140" width="96" height="96">
+            <circle cx="38" cy="38" r="15" fill="#ffffff" stroke="#e8cfd4" stroke-width="3" />
+            <circle cx="102" cy="38" r="15" fill="#ffffff" stroke="#e8cfd4" stroke-width="3" />
+            <ellipse cx="70" cy="75" rx="45" ry="39" fill="#ffffff" stroke="#e8cfd4" stroke-width="3" />
+            <circle cx="53" cy="69" r="4.5" fill="#2b1b1e" />
+            <circle cx="87" cy="69" r="4.5" fill="#2b1b1e" />
+            <ellipse cx="42" cy="81" rx="7" ry="4" fill="#ff9eb5" opacity="0.75" />
+            <ellipse cx="98" cy="81" rx="7" ry="4" fill="#ff9eb5" opacity="0.75" />
+            <ellipse cx="70" cy="79" rx="5" ry="3.5" fill="#2b1b1e" />
+            <path d="M64 86 Q70 92 76 86" stroke="#2b1b1e" stroke-width="3" fill="none" stroke-linecap="round" />
+            <path d="M108 60 Q124 46 118 72" stroke="#ffffff" stroke-width="12" fill="none" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <h1 class="serif-hero">
+          Happy Birthday <span id="display-recipient-name">My Girl</span> <span class="accent-ribbon">🎀</span>
+        </h1>
+        <p class="sub-muted">You have completed</p>
+
+        <div class="counter-grid">
+          <div class="counter-item">
+            <span id="count-years" class="counter-number">0</span>
+            <span class="counter-label">YEARS</span>
+          </div>
+          <div class="counter-item">
+            <span id="count-months" class="counter-number">0</span>
+            <span class="counter-label">MONTHS</span>
+          </div>
+          <div class="counter-item">
+            <span id="count-days" class="counter-number">0</span>
+            <span class="counter-label">DAYS</span>
+          </div>
+        </div>
+
+        <button id="btn-to-memories" class="glow-pill-btn">
+          NEXT &nbsp;<span>💌</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCENE 5: SPECIAL MEMORIES PHOTO CAROUSEL -->
+    <section id="scene-memories" class="scene" aria-label="Special Memories">
+      <div class="memories-wrapper">
+        <h1 class="serif-hero">Special <span class="pink-gradient-text">Memories</span></h1>
+        <p class="swipe-hint">Swipe for more ➔</p>
+
+        <div class="carousel-viewport" id="carousel-viewport">
+          <div class="carousel-track" id="carousel-track">
+            <div class="memory-card active" data-index="0">
+              <div class="image-container">
+                <span class="image-glow"></span>
+                <img src="assets/images/photo-1.jpg" alt="Memory 1" draggable="false" />
+              </div>
+            </div>
+            <div class="memory-card" data-index="1">
+              <div class="image-container">
+                <span class="image-glow"></span>
+                <img src="assets/images/photo-2.jpg" alt="Memory 2" draggable="false" />
+              </div>
+            </div>
+            <div class="memory-card" data-index="2">
+              <div class="image-container">
+                <span class="image-glow"></span>
+                <img src="assets/images/photo-3.jpg" alt="Memory 3" draggable="false" />
+              </div>
+            </div>
+            <div class="memory-card" data-index="3">
+              <div class="image-container">
+                <span class="image-glow"></span>
+                <img src="assets/images/photo-4.jpg" alt="Memory 4" draggable="false" />
+              </div>
+            </div>
+            <div class="memory-card" data-index="4">
+              <div class="image-container">
+                <span class="image-glow"></span>
+                <img src="assets/images/photo-5.jpg" alt="Memory 5" draggable="false" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="carousel-dots" id="carousel-dots">
+          <span class="c-dot active" data-slide="0"></span>
+          <span class="c-dot" data-slide="1"></span>
+          <span class="c-dot" data-slide="2"></span>
+          <span class="c-dot" data-slide="3"></span>
+          <span class="c-dot" data-slide="4"></span>
+        </div>
+
+        <button id="btn-to-envelope" class="glow-pill-btn">
+          <span>💌</span> &nbsp;MESSAGE
+        </button>
+      </div>
+    </section>
+
+    <!-- SCENE 6: SEALED ENVELOPE -->
+    <section id="scene-envelope" class="scene" aria-label="A Letter Just For You">
+      <div class="center-stack">
+        <h1 class="serif-hero">A Letter, Just For You</h1>
+        <p class="italic-caption">Tap the heart to unseal your message...</p>
+
+        <button id="envelope-card" class="envelope-box" aria-label="Open Letter">
+          <svg class="envelope-lines" viewBox="0 0 320 200" preserveAspectRatio="none">
+            <polyline points="0,0 160,115 320,0" fill="none" stroke="rgba(255,140,155,0.22)" stroke-width="1.5" />
+            <line x1="0" y1="200" x2="115" y2="85" stroke="rgba(255,140,155,0.14)" stroke-width="1.5" />
+            <line x1="320" y1="200" x2="205" y2="85" stroke="rgba(255,140,155,0.14)" stroke-width="1.5" />
+          </svg>
+          <div class="heart-seal-circle">
+            <span id="seal-heart-icon">♡</span>
+          </div>
+          <span id="envelope-status-text" class="envelope-label">TAP TO OPEN</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCENE 7: TYPEWRITER LETTER & CELEBRATION -->
+    <section id="scene-letter" class="scene" aria-label="Birthday Letter">
+      <div class="letter-card">
+        <button id="letter-close-btn" class="card-close-x" title="Back to Envelope">✕</button>
+
+        <div class="letter-header">
+          <h2 class="letter-title">JUST FOR YOU ✨</h2>
+          <p class="letter-subtitle">From my heart, to yours</p>
+        </div>
+
+        <div class="letter-body" id="letter-scroll-area">
+          <p id="letter-greeting" class="letter-salutation"></p>
+          <p id="letter-typed-text" class="letter-paragraph"></p>
+          <p id="letter-closing-text" class="letter-closing"></p>
+        </div>
+
+        <div class="letter-actions">
+          <button id="btn-celebrate" class="glow-pill-btn action-pill">
+            CELEBRATE &nbsp;<span>🎉</span>
+          </button>
+          <button id="btn-restart" class="glow-pill-btn action-pill secondary-pill">
+            RESTART &nbsp;<span>↻</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PERSONALIZATION MODAL -->
+  <div id="customizer-modal" class="modal-backdrop hidden">
+    <div class="customizer-card">
+      <div class="customizer-header">
+        <h3>Personalize Birthday Wish</h3>
+        <button id="close-customizer" class="close-circle-btn">✕</button>
+      </div>
+      <form id="customizer-form">
+        <label>
+          Recipient Name / Nickname
+          <input type="text" id="input-name" placeholder="e.g., My Girl / Ayesha" required />
+        </label>
+        <label>
+          Passkey (4 Digits)
+          <input type="text" id="input-passkey" maxlength="4" pattern="\d{4}" placeholder="2026" required />
+        </label>
+        <div class="triple-inputs">
+          <label>
+            Years
+            <input type="number" id="input-years" min="1" max="120" value="19" />
+          </label>
+          <label>
+            Months
+            <input type="number" id="input-months" min="0" max="11" value="0" />
+          </label>
+          <label>
+            Days
+            <input type="number" id="input-days" min="0" max="31" value="19" />
+          </label>
+        </div>
+        <label>
+          Letter Greeting
+          <input type="text" id="input-greeting" placeholder="Happy Birthday, Love ❤️" />
+        </label>
+        <label>
+          Main Birthday Wish
+          <textarea id="input-message" rows="4" placeholder="Write your heartfelt birthday wish here..."></textarea>
+        </label>
+        <label>
+          Closing Line
+          <input type="text" id="input-closing" placeholder="Always stay happy — because your happiness means a lot to me. ❤️" />
+        </label>
+        <button type="submit" class="glow-pill-btn full-width-btn">SAVE & APPLY ✨</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
